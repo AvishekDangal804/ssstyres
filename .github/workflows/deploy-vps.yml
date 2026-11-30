@@ -1,0 +1,263 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Deploy — SSS Wheels & Tyres website → VPS
+#
+# Flow: push to main → build Docker image on GitHub → push to GHCR →
+#       SSH to VPS → write env from GitHub Secrets → pull → restart →
+#       health check (automatic rollback to the previous image if it fails)
+#
+# The VPS keeps no source checkout and builds nothing. It holds
+# docker-compose.prod.yml (copied over on every deploy) plus two files this
+# workflow writes: .env (image tag + port) and app.env (runtime secrets).
+#
+# ── GitHub Secrets (Settings → Environments → production, or repo-level) ──
+#   VPS_HOST         VPS hostname or IP                              required
+#   VPS_USERNAME     SSH user (must be in the docker group)          required
+#   VPS_SSH_KEY      private key for that user (no passphrase)       required
+#   RESEND_API_KEY   ┐ form delivery — already set at repo level.
+#   LEAD_TO_EMAIL    │ Missing = deploy still succeeds, but the Dealer and
+#   LEAD_FROM_EMAIL  ┘ Contact forms show "please call or email us".
+#   GHCR_TOKEN       optional PAT (read:packages) — only if the VPS can't pull
+#   GHCR_USER        optional, the account that PAT belongs to
+#
+# ── GitHub Variables (non-secret; all optional) ──
+#   SITE_URL         public URL, e.g. https://www.ssswheels.com.au — used for
+#                    sitemap/robots/OG tags. Default: the code's fallback.
+#   VPS_PORT         SSH port                         default 22
+#   VPS_APP_PATH     app directory on the VPS         default /opt/ssstyres-frontend
+#   APP_PORT         loopback port nginx proxies to   default 3100
+#
+# Pulling from GHCR uses this run's short-lived GITHUB_TOKEN, passed to the
+# VPS for the pull only (separate Docker config dir, deleted straight after),
+# so no long-lived registry credential is stored on the server.
+#
+# Rollback by hand (on the VPS, in VPS_APP_PATH): set APP_IMAGE in .env to
+# ghcr.io/nova-coorp/ssstyres-frontend-main:<older sha>, then
+#   docker compose -f docker-compose.prod.yml up -d
+# or simply re-run an older successful run of this workflow from the Actions tab.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits rather than racing the older one.
+concurrency:
+  group: deploy-vps-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: nova-coorp/ssstyres-frontend-main
+
+jobs:
+  # ── 1. Build the image on GitHub and push it to GHCR ────────────────────────
+  build:
+    name: Build & push image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # :<sha> is what the VPS runs (and what rollbacks point at); :latest is
+      # a convenience tag for running the compose file by hand.
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          build-args: |
+            SITE_URL=${{ vars.SITE_URL }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── 2. Deploy to the VPS ────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: build
+    # Scopes the VPS secrets to this job and applies any protection rules set
+    # under Settings → Environments → production (reviewers, branch limits).
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      packages: read
+
+    env:
+      VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+      APP_PATH: ${{ vars.VPS_APP_PATH || '/opt/ssstyres-frontend' }}
+
+    steps:
+      - name: Check required secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USERNAME: ${{ secrets.VPS_USERNAME }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          LEAD_TO_EMAIL: ${{ secrets.LEAD_TO_EMAIL }}
+          LEAD_FROM_EMAIL: ${{ secrets.LEAD_FROM_EMAIL }}
+        run: |
+          missing=0
+          for name in VPS_HOST VPS_USERNAME VPS_SSH_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set — add it under Settings → Environments → production."
+              missing=1
+            fi
+          done
+          for name in RESEND_API_KEY LEAD_TO_EMAIL LEAD_FROM_EMAIL; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::Secret $name is not set — the Dealer/Contact forms will show 'please call or email us' instead of sending."
+            fi
+          done
+          exit $missing
+
+      # Only to get docker-compose.prod.yml onto the runner for the copy below.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure app directory exists
+        uses: appleboy/ssh-action@v1
+        env:
+          APP_PATH: ${{ env.APP_PATH }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ env.VPS_PORT }}
+          envs: APP_PATH
+          script: mkdir -p "$APP_PATH"
+
+      - name: Copy compose file to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ env.VPS_PORT }}
+          source: docker-compose.prod.yml
+          target: ${{ env.APP_PATH }}
+
+      # Secrets travel as environment variables (envs:), never pasted into the
+      # script text, so quotes or $ in a value can't break or inject commands.
+      - name: Write env, pull image, restart, verify
+        uses: appleboy/ssh-action@v1
+        env:
+          APP_PATH: ${{ env.APP_PATH }}
+          APP_PORT: ${{ vars.APP_PORT || '3100' }}
+          APP_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          LEAD_TO_EMAIL: ${{ secrets.LEAD_TO_EMAIL }}
+          LEAD_FROM_EMAIL: ${{ secrets.LEAD_FROM_EMAIL }}
+          GHCR_PULL_USER: ${{ secrets.GHCR_USER || github.actor }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
+          DEPLOY_SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ env.VPS_PORT }}
+          command_timeout: 15m
+          envs: APP_PATH,APP_PORT,APP_IMAGE,SITE_URL,RESEND_API_KEY,LEAD_TO_EMAIL,LEAD_FROM_EMAIL,GHCR_PULL_USER,GHCR_PULL_TOKEN,DEPLOY_SHA
+          script: |
+            set -eu
+            cd "$APP_PATH"
+            COMPOSE="docker compose -f docker-compose.prod.yml"
+
+            # Remember what is running now, for automatic rollback.
+            PREV_IMAGE=""
+            if [ -f .env ]; then
+              PREV_IMAGE=$(sed -n 's/^APP_IMAGE=//p' .env | head -n1)
+            fi
+
+            echo "=== Writing app.env (runtime secrets) ==="
+            umask 077
+            for v in RESEND_API_KEY LEAD_TO_EMAIL LEAD_FROM_EMAIL SITE_URL; do
+              eval "val=\${$v:-}"
+              if [ "$(printf '%s' "$val" | wc -l)" -gt 0 ]; then
+                echo "❌ $v contains a line break — fix the GitHub secret/variable."; exit 1
+              fi
+            done
+            {
+              printf 'RESEND_API_KEY=%s\n'  "${RESEND_API_KEY:-}"
+              printf 'LEAD_TO_EMAIL=%s\n'   "${LEAD_TO_EMAIL:-}"
+              printf 'LEAD_FROM_EMAIL=%s\n' "${LEAD_FROM_EMAIL:-}"
+              printf 'SITE_URL=%s\n'        "${SITE_URL:-}"
+            } > app.env.new
+            mv app.env.new app.env
+
+            echo "=== Pulling $APP_IMAGE ==="
+            # Throwaway Docker config, so the short-lived token is never
+            # left in ~/.docker/config.json on the server.
+            export DOCKER_CONFIG="$(mktemp -d)"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            printf '%s' "$GHCR_PULL_TOKEN" | docker login ghcr.io -u "$GHCR_PULL_USER" --password-stdin >/dev/null
+            docker pull "$APP_IMAGE"
+            docker logout ghcr.io >/dev/null 2>&1 || true
+
+            echo "=== Starting container ==="
+            printf 'APP_IMAGE=%s\nAPP_PORT=%s\n' "$APP_IMAGE" "$APP_PORT" > .env
+            $COMPOSE up -d --remove-orphans
+
+            echo "=== Health check on 127.0.0.1:$APP_PORT ==="
+            healthy=0
+            for i in $(seq 1 30); do
+              if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/robots.txt"; then
+                healthy=1; break
+              fi
+              sleep 2
+            done
+
+            if [ "$healthy" -ne 1 ]; then
+              echo "❌ New container did not answer within 60s. Recent logs:"
+              $COMPOSE logs --tail=80 web || true
+              if [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$APP_IMAGE" ]; then
+                echo "=== Rolling back to $PREV_IMAGE ==="
+                printf 'APP_IMAGE=%s\nAPP_PORT=%s\n' "$PREV_IMAGE" "$APP_PORT" > .env
+                $COMPOSE up -d || true
+              fi
+              exit 1
+            fi
+            echo "✅ Container healthy on 127.0.0.1:$APP_PORT"
+
+            echo "=== Removing this site's older images (keeps current + previous) ==="
+            # Scoped to this repository's image only -- the VPS may host other
+            # apps, and a global `docker image prune -a` would delete theirs.
+            REPO="${APP_IMAGE%:*}"
+            docker images "$REPO" --format '{{.Repository}}:{{.Tag}}' \
+              | grep -vxF -e "$APP_IMAGE" -e "${PREV_IMAGE:-none}" -e "$REPO:latest" \
+              | xargs -r docker rmi >/dev/null 2>&1 || true
+
+            # Informational only: nginx/TLS is host setup (deploy/vps/bootstrap.sh),
+            # not managed by this workflow, so a proxy problem doesn't fail a good deploy.
+            # -k: the Cloudflare Origin Certificate is only trusted by Cloudflare.
+            SITE_HOST=$(printf '%s' "${SITE_URL:-https://www.ssswheels.com.au}" | sed -E 's#^https?://##; s#/.*##')
+            if curl -fsSk -o /dev/null --resolve "$SITE_HOST:443:127.0.0.1" "https://$SITE_HOST/robots.txt" 2>/dev/null; then
+              echo "✅ Reachable through host nginx"
+            else
+              echo "⚠️  Container is healthy but host nginx isn't proxying to it yet — see DEPLOY-VPS.md (Troubleshooting)."
+            fi
+
+            echo "=== Deployed $DEPLOY_SHA ==="

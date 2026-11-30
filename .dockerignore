@@ -1,0 +1,23 @@
+# Keep the build context small and secrets out of the image.
+.git
+.github
+node_modules
+.next
+out
+coverage
+.vercel
+.env*
+!.env.example
+*.pem
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+
+# Design reference files, not shipped code (README.md / AGENTS.md are tiny; kept).
+design-import
+
+# Deployment files themselves
+Dockerfile
+.dockerignore
+docker-compose*.yml
+deploy

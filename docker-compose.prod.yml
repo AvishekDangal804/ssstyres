@@ -1,0 +1,36 @@
+# Production compose for the VPS. Copied there by every deploy -- do not edit
+# the copy on the server, edit this file and push.
+#
+# The VPS builds nothing: it pulls the image GitHub Actions built. Two files
+# sit next to this one, both written by the deploy workflow:
+#   .env     -- APP_IMAGE and APP_PORT (used to fill in this file)
+#   app.env  -- the app's runtime secrets (Resend), from GitHub Secrets
+#
+# By hand on the VPS (from the app directory):
+#   docker compose -f docker-compose.prod.yml ps
+#   docker compose -f docker-compose.prod.yml logs -f web
+#   docker compose -f docker-compose.prod.yml restart web
+
+services:
+  web:
+    image: ${APP_IMAGE:-ghcr.io/nova-coorp/ssstyres-frontend-main:latest}
+    restart: unless-stopped
+    env_file:
+      - app.env
+    # Loopback only: host nginx proxies to it and terminates TLS. Docker
+    # writes its own iptables rules ahead of ufw's, so a port published on
+    # 0.0.0.0 would be reachable from the internet whatever ufw says.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+    volumes:
+      # Keep optimised images between deploys, so the first visitors after a
+      # deploy don't all wait on WebP re-encoding of the 1-3 MB source PNGs.
+      - image-cache:/app/.next/cache
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  image-cache:

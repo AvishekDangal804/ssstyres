@@ -43,6 +43,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Self-contained server in .next/standalone (server.js + only the traced
+  // node_modules) -- what the Docker image runs on the VPS. Vercel ignores it.
+  output: "standalone",
   images: {
     // Source assets are 1.4–2.8 MB PNGs; serve WebP at responsive sizes.
     // AVIF is deliberately off: encoding beadlock-exploded.png as AVIF hung
