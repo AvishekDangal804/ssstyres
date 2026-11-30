@@ -250,3 +250,23 @@
   color: var(--red-on-light);
   font-weight: 700;
 }
+
+/* Phones: 32px card padding inside the page gutter left inputs ~250px wide. */
+@media (max-width: 560px) {
+  .formCard {
+    padding: 22px 18px;
+  }
+
+  /* One field per row on phones: side-by-side inputs kept their intrinsic
+     ~250px minimum width and spilled out of the card at 430px. */
+  .row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -226,9 +226,13 @@ function WheelCard({ group }: { group: WheelGroup }) {
             // Plain img, flex-centred and sized via max-width/max-height;
             // see .cardImgWrap comment in Wheels.module.css for why this
             // avoids next/image's fill+object-fit here.
+            // Routed through the Next image optimizer (WebP, 640px wide):
+            // ~100 KB instead of the 1.5-2.2 MB source PNG, still sharp on
+            // a 3x phone at card size. Still a plain <img>, per the note above.
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={w.img}
+              src={`/_next/image?url=${encodeURIComponent(w.img)}&w=640&q=75`}
+              decoding="async"
               alt={`${w.name} ${w.size} in ${w.variant}`}
               className={styles.cardImgInset}
               loading="lazy"
@@ -257,7 +261,8 @@ function WheelCard({ group }: { group: WheelGroup }) {
       </div>
 
       <div className={styles.cardMeta}>
-        {w.size} · {w.pcd} · {w.offset} · Load {w.load}
+        {w.size} · {w.pcd} · {w.offset} ·{" "}
+        <span className={styles.nowrap}>Load {w.load}</span>
       </div>
 
       <div className={styles.cardSwatchBlock}>

@@ -419,6 +419,47 @@
   }
 }
 
+/* Phones: the three tabs wrapped onto three rows and, with the address bar,
+   covered most of the map. One swipeable row + a taller panel keeps the
+   pin and coverage ring visible between them. */
+@media (max-width: 600px) {
+  .mapPanel {
+    aspect-ratio: auto;
+    min-height: 360px;
+  }
+
+  .mapTabs {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+
+  .mapTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mapTab {
+    flex: none;
+    padding: 12px 12px;
+  }
+
+  .mapBottomBar {
+    left: 10px;
+    right: 10px;
+    /* Clears Leaflet's attribution strip along the bottom edge. */
+    bottom: 24px;
+    padding: 8px 11px;
+  }
+
+  .mapBottomText {
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pinPulse,
   .pinDrop,

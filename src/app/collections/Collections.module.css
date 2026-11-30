@@ -307,10 +307,21 @@
   }
 }
 
+/* Phones: two finishes per row (was one huge card each, ~7,000px page). */
 @media (max-width: 420px) {
+  .finishGrid {
+    --grid-gap: 10px;
+  }
+
   .finishCard {
-    flex-basis: 100%;
-    max-width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+
+  .finishName {
+    font-size: 15px;
   }
 }
 
@@ -347,4 +358,15 @@
   color: var(--ink);
   margin-top: 5px;
   line-height: 1.35;
+}
+
+@media (max-width: 719px) {
+  .ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ctas > a {
+    justify-content: center;
+  }
 }

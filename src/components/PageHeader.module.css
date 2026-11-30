@@ -67,3 +67,23 @@
   font-size: 14px;
   color: var(--ink-3);
 }
+
+/* Phones: the skewed slash is ~450px tall, so its skew alone shifted it
+   ~145px sideways and it cut through the headline and intro text. On
+   phones it becomes a red rule along the foot of the banner instead. */
+@media (max-width: 719px) {
+  .headerSlash {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 4px;
+    transform: none;
+    background: linear-gradient(90deg, var(--red) 0 35%, rgba(218, 2, 11, 0) 100%);
+  }
+
+  .body {
+    font-size: 16px;
+  }
+}

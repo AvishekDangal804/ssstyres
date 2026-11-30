@@ -1,0 +1,77 @@
+.bar,
+.spacer {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .spacer {
+    display: block;
+    height: calc(72px + env(safe-area-inset-bottom));
+    background: var(--black);
+  }
+
+  .bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* Below the header (50), so the full-screen phone menu covers it. */
+    z-index: 45;
+    display: flex;
+    gap: 10px;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .call,
+  .apply {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    border-radius: 10px;
+    font-family: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .call {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    border: 1.5px solid var(--black);
+    color: var(--black);
+    background: var(--white);
+  }
+
+  .call svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .apply {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .apply:active {
+    background: var(--red-hover);
+  }
+}
+
+@media print {
+  .bar,
+  .spacer {
+    display: none;
+  }
+}

@@ -198,6 +198,7 @@
     max-width: calc(50% - var(--grid-gap) / 2);
     min-width: 0;
   }
+
 }
 
 .grid.revealed .card {
@@ -369,3 +370,43 @@
   margin-top: 10px;
 }
 
+@media (max-width: 560px) {
+  /* Six finish swatches squeezed into a half-width card shrank to 18px --
+     too small to tap. Fixed 32px swatches that wrap onto a second row. */
+  .colourDots {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .colourDot {
+    flex: 0 0 32px;
+    width: 32px;
+  }
+
+  .cardCon {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .cardName {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+
+  .heroKicker {
+    font-size: 12px;
+  }
+}
+
+/* Phones: the model name is a 22px-tall link; pad its hit area to ~38px
+   without moving anything (the negative margin cancels the padding). */
+@media (max-width: 560px) {
+  .cardName {
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+}

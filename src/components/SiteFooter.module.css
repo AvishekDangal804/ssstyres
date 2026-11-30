@@ -353,4 +353,52 @@
   .grid {
     grid-template-columns: 1fr;
   }
+
+  /* Phones: 17px-tall text links were hard to hit and the single column of
+     15+ links made the footer very long. Two columns of ~40px rows. */
+  .colLinks {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    font-size: 15px;
+  }
+
+  .colLinks a,
+  .colLinks span {
+    display: block;
+    padding: 10px 0;
+  }
+
+  /* Warehouse column: address lines (spans) read as one block, keep 1 col. */
+  .colLinks:has(> span) {
+    grid-template-columns: 1fr;
+  }
+
+  .colLinks:has(> span) a,
+  .colLinks:has(> span) span {
+    padding: 5px 0;
+  }
+
+  /* Phone + email are the links people actually tap here: ~40px rows. */
+  .colLinks:has(> span) a {
+    padding: 10px 0;
+  }
+
+  .bottomLinks {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  .bottomLinks a {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  .bandSpecKicker {
+    font-size: 12px;
+  }
+
+  .bandCtas > * {
+    flex: 1 1 220px;
+    justify-content: center;
+  }
 }

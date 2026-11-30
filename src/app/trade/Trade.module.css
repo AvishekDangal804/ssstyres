@@ -362,3 +362,36 @@
     gap: 2px;
   }
 }
+
+/* Phones: one swipeable row of section links instead of four wrapped
+   rows; content CTAs go full width so every block reads the same. */
+@media (max-width: 719px) {
+  .jumpInner {
+    padding-block: 14px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .jumpInner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .jump {
+    flex: none;
+    scroll-snap-align: start;
+    height: 44px;
+  }
+
+  .links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .links > a {
+    justify-content: center;
+  }
+}

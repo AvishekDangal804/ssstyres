@@ -146,7 +146,8 @@
 .scenePairImg {
   position: absolute;
   inset: 0;
-  background: url("/assets/hero/scene-pair.png") center 55% / cover no-repeat;
+  object-fit: cover;
+  object-position: center 55%;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 18%, #000 100%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 18%, #000 100%);
 }
@@ -523,6 +524,77 @@
 @media (max-width: 420px) {
   .heroSearchBtn {
     flex: 1 1 100%;
+  }
+}
+
+/* Phones: the stage pane stacks under the copy. Its desktop min-height left
+   ~200px of empty navy above a small truck; size it to the picture instead,
+   and give the quick-pick chips a real thumb-sized target. */
+@media (max-width: 719px) {
+  .heroSplit {
+    min-height: 0;
+  }
+
+  .heroCopyPane {
+    gap: 14px;
+    padding-bottom: 8px;
+  }
+
+  .heroH1 {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+
+  .heroBody {
+    font-size: 15px;
+  }
+
+  .heroStagePane {
+    flex-basis: 100%;
+    min-height: 0;
+    height: clamp(210px, 62vw, 400px);
+  }
+
+  .sceneTruck {
+    width: 100%;
+    bottom: 0;
+  }
+
+  .sceneWheel {
+    height: 92%;
+    max-width: 92%;
+  }
+
+  .ctaRow > * {
+    flex: 1 1 200px;
+    justify-content: center;
+  }
+
+  /* Full-width on every phone, not just <=420px: on larger iPhones
+     (430px) it wrapped onto its own row but stayed button-sized, leaving
+     a lopsided empty dark strip beside it. */
+  .heroSearchBtn {
+    flex: 1 1 100%;
+  }
+
+  .heroSearchChip {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .heroSearchLabel {
+    font-size: 12px;
+  }
+
+  /* Four quick picks, not eight: on a phone the full set filled most of the
+     first screen and pushed the product shot well below the fold. The
+     size dropdown above still lists every size. */
+  .heroSearchChip:nth-of-type(n + 5) {
+    display: none;
+  }
+
+  .heroSearchHelp {
+    padding: 10px 0;
   }
 }
 

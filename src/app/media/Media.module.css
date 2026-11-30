@@ -235,3 +235,28 @@
   flex: none;
 }
 
+/* Phones: filters in one swipeable row (they wrapped to four rows). */
+@media (max-width: 719px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* Bleeds to the screen edges so the row visibly continues off-screen
+       (the swipe cue) while the first pill lines up with the page text. */
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterBtn {
+    flex: none;
+    height: 44px;
+    scroll-snap-align: start;
+  }
+}

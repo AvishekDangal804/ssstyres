@@ -72,8 +72,22 @@
   --section-pad-header: clamp(32px, 3.6vw, 56px);
 }
 
+/* Phones: the desktop gutter's 50px floor ate ~28% of a 360px screen and
+   pushed forms/cards past the right edge. 20px keeps text readable edge to
+   edge; section padding tightens to the ~32-48px mobile range. */
+@media (max-width: 719px) {
+  :root {
+    --gutter: 20px;
+    --container: 100vw;
+    --section-pad-lg: 40px;
+    --section-pad-header: 28px;
+  }
+}
+
 html {
   height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   color-scheme: light;
   /* Anchor links (#anatomy, #finder, ...) land below the pinned navbar. */
   scroll-padding-top: 96px;

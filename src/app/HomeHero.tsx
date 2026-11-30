@@ -257,7 +257,15 @@ export default function HomeHero() {
               } ${started && i === prev && i !== cur ? styles.sceneOut : ""}`}
             >
               {s.sceneClass === "scenePair" ? (
-                <div className={styles.scenePairImg} role="img" aria-label={s.alt} />
+                // next/image (not a CSS background) so phones get a ~100 KB
+                // WebP at their width instead of the 4.7 MB source PNG.
+                <Image
+                  src={s.img}
+                  alt={s.alt}
+                  fill
+                  sizes="(max-width: 1000px) 100vw, 58vw"
+                  className={styles.scenePairImg}
+                />
               ) : (
                 <Image
                   src={s.img}

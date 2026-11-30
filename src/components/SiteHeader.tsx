@@ -87,7 +87,8 @@ export default function SiteHeader() {
             alt="SSS Wheels & Tyres"
             width={234}
             height={36}
-            style={{ height: 36, width: "auto" }}
+            // Sized in SiteHeader.module.css (.logo img) so phones can
+            // shrink it -- an inline height here would override that.
             preload
           />
         </Link>

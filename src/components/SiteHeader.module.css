@@ -478,6 +478,43 @@
   .callBtn {
     display: flex;
   }
+
+  /* Logo + call + menu must share one row on a 360px phone; at 36px tall
+     the logo pushed the icons onto a second line under it. */
+  .mainbar {
+    min-height: 64px;
+    column-gap: 10px;
+  }
+
+  .logo {
+    padding: 10px 0;
+    /* Zero basis + min-width 0: on a narrow screen (or with larger system
+       text) the logo scales down instead of wrapping the call + menu
+       buttons onto a second line under it. */
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .logo img {
+    height: 30px;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .mobileIcons {
+    flex: none;
+  }
+
+  .dropdown a {
+    padding: 13px 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .logo img {
+    height: 26px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

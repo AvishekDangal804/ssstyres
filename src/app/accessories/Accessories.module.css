@@ -442,3 +442,14 @@
   background: var(--white);
   color: var(--black);
 }
+
+@media (max-width: 719px) {
+  .ctaBtns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ctaBtns > a {
+    justify-content: center;
+  }
+}

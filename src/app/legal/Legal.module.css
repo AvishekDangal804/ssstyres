@@ -73,3 +73,36 @@
   color: var(--red-on-light);
   font-weight: 600;
 }
+
+/* Phones: the three document tabs as one swipeable, sticky row so readers
+   can switch documents without scrolling back to the top of a long page. */
+@media (max-width: 719px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* Bleeds to the screen edges so the row visibly continues off-screen
+       (the swipe cue) while the first pill lines up with the page text. */
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    position: sticky;
+    top: 64px;
+    z-index: 5;
+    background: var(--white);
+    padding-block: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabBtn {
+    flex: none;
+    min-height: 44px;
+    scroll-snap-align: start;
+  }
+}
