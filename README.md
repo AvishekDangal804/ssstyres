@@ -16,6 +16,10 @@ npm run build   # production build
 npm run lint    # ESLint
 ```
 
+## Deployment
+
+Production runs on a VPS: every push to `main` builds a Docker image on GitHub Actions and deploys it over SSH, using GitHub Secrets/Variables for the server and the form-delivery keys. Setup, secrets list, rollback and troubleshooting: [DEPLOY-VPS.md](DEPLOY-VPS.md). (Where the sections below say "set in Vercel", for the VPS it means the GitHub repo secrets of the same name, then re-run the deploy.)
+
 ## Project structure
 
 - `src/app/` — one route folder per page (App Router). Each page pairs a server `page.tsx` (metadata) with a client component holding the interactive logic, plus a CSS Module for styling.
