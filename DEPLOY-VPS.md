@@ -3,7 +3,8 @@
 | | |
 | --- | --- |
 | Server | Azure VM `20.70.145.43` (Ubuntu 24.04, 2 vCPU / 4 GB + 2 GB swap) |
-| Sites | **www.ssswheels.com.au** (this repo) · **www.ssstyres.com.au** ([nova_informative_website_main](https://github.com/Nova-Coorp/nova_informative_website_main)) — swapped 2026-11-30; each bare domain redirects to its `www` |
+| Sites | **www.ssswheels.com.au** (this repo, [sss_wheels_frontend_static](https://github.com/Nova-Coorp/sss_wheels_frontend_static)) · **www.ssstyres.com.au** ([sss_tyres_frontend_static](https://github.com/Nova-Coorp/sss_tyres_frontend_static)) — swapped 2026-11-30; each bare domain redirects to its `www` |
+| Old names | Repos renamed 2026-11-30 from `ssstyres-frontend-main` / `nova_informative_website_main`. The Docker images, deploy users and `/opt` folders keep the old names on purpose. |
 | In front | Cloudflare (proxied) for both domains |
 | Host setup | [deploy/vps/](deploy/vps/) — `bootstrap.sh` + nginx config, applied 2026-11-30 |
 
@@ -28,10 +29,10 @@ While the container swaps, nginx keeps serving its cached pages, so visitors don
 
 | Repo | Name | Kind / where | Value |
 | --- | --- | --- | --- |
-| ssstyres-frontend-main | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` | secrets, env `production` | `20.70.145.43`, `ssstyres-deploy`, key |
-| ssstyres-frontend-main | `RESEND_API_KEY` `LEAD_TO_EMAIL` `LEAD_FROM_EMAIL` | repo secrets | (pre-existing) |
-| ssstyres-frontend-main | `SITE_URL` | repo variable | `https://www.ssswheels.com.au` |
-| nova_informative_website_main | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` `VPS_APP_PATH` | repo secrets | `20.70.145.43`, `nova-informative-deploy`, key, `/opt/nova-informative` |
+| sss_wheels_frontend_static | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` | secrets, env `production` | `20.70.145.43`, `ssstyres-deploy`, key |
+| sss_wheels_frontend_static | `RESEND_API_KEY` `LEAD_TO_EMAIL` `LEAD_FROM_EMAIL` | repo secrets | (pre-existing) |
+| sss_wheels_frontend_static | `SITE_URL` | repo variable | `https://www.ssswheels.com.au` |
+| sss_tyres_frontend_static | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` `VPS_APP_PATH` | repo secrets | `20.70.145.43`, `nova-informative-deploy`, key, `/opt/nova-informative` |
 
 The private deploy keys exist only in those secrets (and in `~/.ssh/ssstyres_deploy` and `~/.ssh/nova_informative_deploy` on the laptop that created them). The public halves are in [deploy/vps/keys/](deploy/vps/keys/).
 
