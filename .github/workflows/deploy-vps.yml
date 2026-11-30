@@ -20,7 +20,7 @@
 #   GHCR_USER        optional, the account that PAT belongs to
 #
 # ── GitHub Variables (non-secret; all optional) ──
-#   SITE_URL         public URL, e.g. https://ssstyres.com.au — used for
+#   SITE_URL         public URL, e.g. https://www.ssswheels.com.au — used for
 #                    sitemap/robots/OG tags. Default: the code's fallback.
 #   VPS_PORT         SSH port                         default 22
 #   VPS_APP_PATH     app directory on the VPS         default /opt/ssstyres-frontend
@@ -253,7 +253,7 @@ jobs:
             # Informational only: nginx/TLS is host setup (deploy/vps/bootstrap.sh),
             # not managed by this workflow, so a proxy problem doesn't fail a good deploy.
             # -k: the Cloudflare Origin Certificate is only trusted by Cloudflare.
-            SITE_HOST=$(printf '%s' "${SITE_URL:-https://ssstyres.com.au}" | sed -E 's#^https?://##; s#/.*##')
+            SITE_HOST=$(printf '%s' "${SITE_URL:-https://www.ssswheels.com.au}" | sed -E 's#^https?://##; s#/.*##')
             if curl -fsSk -o /dev/null --resolve "$SITE_HOST:443:127.0.0.1" "https://$SITE_HOST/robots.txt" 2>/dev/null; then
               echo "✅ Reachable through host nginx"
             else

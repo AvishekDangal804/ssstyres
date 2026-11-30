@@ -142,6 +142,8 @@ step "nginx"
 install -m 644 "$KIT/nginx/nginx.conf" /etc/nginx/nginx.conf
 install -m 644 "$KIT/nginx/conf.d/frontend-common.conf" /etc/nginx/conf.d/
 install -m 644 "$KIT"/nginx/snippets/*.conf /etc/nginx/snippets/
+# Snippets from earlier layouts (named after domains before the 2026-11-30 swap).
+rm -f /etc/nginx/snippets/ssstyres-app.conf /etc/nginx/snippets/ssswheels-app.conf
 rm -f /etc/nginx/sites-enabled/default
 for f in "$KIT"/nginx/sites/*.conf; do
   name=$(basename "$f")

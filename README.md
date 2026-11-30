@@ -1,4 +1,4 @@
-# SSS Wheels & Tyres — ssstyres.com.au
+# SSS Wheels & Tyres — www.ssswheels.com.au
 
 Informational + trade-lead website for SSS Wheels & Tyres Pty Ltd (Dandenong South, VIC). Built with Next.js (App Router) + TypeScript, styled with CSS Modules against a shared design-token file. There is no cart/checkout on this site — trade orders happen through the external dealer portal at `orders.ssswheels.com.au/WebOrder`; this site's job is product browsing, fitment lookup, and dealer-account lead generation.
 

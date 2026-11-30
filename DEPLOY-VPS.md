@@ -3,15 +3,15 @@
 | | |
 | --- | --- |
 | Server | Azure VM `20.70.145.43` (Ubuntu 24.04, 2 vCPU / 4 GB + 2 GB swap) |
-| Sites | **ssstyres.com.au** (this repo) · **ssswheels.com.au** ([nova_informative_website_main](https://github.com/Nova-Coorp/nova_informative_website_main)) |
+| Sites | **www.ssswheels.com.au** (this repo) · **www.ssstyres.com.au** ([nova_informative_website_main](https://github.com/Nova-Coorp/nova_informative_website_main)) — swapped 2026-11-30; each bare domain redirects to its `www` |
 | In front | Cloudflare (proxied) for both domains |
 | Host setup | [deploy/vps/](deploy/vps/) — `bootstrap.sh` + nginx config, applied 2026-11-30 |
 
 ```
 Visitor ─▶ Cloudflare edge (cache, DDoS, TLS) ─▶ ufw: Cloudflare IPs only ─▶ nginx :443/:80
             └─ micro-cache + rate limits ─▶ app container on 127.0.0.1
-                 ssstyres.com.au  → :3100  (Next.js server, this repo)
-                 ssswheels.com.au → :8080  (static site in nginx, Nova repo)
+                 www.ssswheels.com.au → :3100  (Next.js server, this repo)
+                 www.ssstyres.com.au  → :8080  (static site in nginx, Nova repo)
 ```
 
 ## How a deploy works
@@ -22,7 +22,7 @@ Push to `main` (or **Actions → Deploy to VPS → Run workflow**). [deploy-vps.
 2. SSHes in as `ssstyres-deploy` (secrets in the `production` environment) and copies [docker-compose.prod.yml](docker-compose.prod.yml). It writes `app.env` from the GitHub Secrets (`RESEND_API_KEY`, `LEAD_TO_EMAIL`, `LEAD_FROM_EMAIL`, plus `SITE_URL`), then pulls the image and swaps the container.
 3. Health-checks the container. If it fails, it rolls back to the previous image and the run fails.
 
-While the container swaps, nginx keeps serving its cached pages, so visitors don't see errors. The Nova repo's own `deploy.yml` deploys ssswheels.com.au the same way, as `nova-informative-deploy` into `/opt/nova-informative`.
+While the container swaps, nginx keeps serving its cached pages, so visitors don't see errors. The Nova repo's own `deploy.yml` deploys www.ssstyres.com.au the same way, as `nova-informative-deploy` into `/opt/nova-informative`.
 
 ### GitHub settings (already set)
 
@@ -30,7 +30,7 @@ While the container swaps, nginx keeps serving its cached pages, so visitors don
 | --- | --- | --- | --- |
 | ssstyres-frontend-main | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` | secrets, env `production` | `20.70.145.43`, `ssstyres-deploy`, key |
 | ssstyres-frontend-main | `RESEND_API_KEY` `LEAD_TO_EMAIL` `LEAD_FROM_EMAIL` | repo secrets | (pre-existing) |
-| ssstyres-frontend-main | `SITE_URL` | repo variable | `https://ssstyres.com.au` |
+| ssstyres-frontend-main | `SITE_URL` | repo variable | `https://www.ssswheels.com.au` |
 | nova_informative_website_main | `VPS_HOST` `VPS_USERNAME` `VPS_SSH_KEY` `VPS_APP_PATH` | repo secrets | `20.70.145.43`, `nova-informative-deploy`, key, `/opt/nova-informative` |
 
 The private deploy keys exist only in those secrets (and in `~/.ssh/ssstyres_deploy` and `~/.ssh/nova_informative_deploy` on the laptop that created them). The public halves are in [deploy/vps/keys/](deploy/vps/keys/).
@@ -55,8 +55,7 @@ Most of the capacity comes from Cloudflare caching at the edge (settings below).
 
 1. **Azure portal → VM → Networking → add inbound rules: TCP 80 and TCP 443, Allow.** They are currently blocked at Azure's network level, so Cloudflare can't reach the server yet. (ufw on the VM already limits them to Cloudflare.)
 2. **Cloudflare DNS**, both zones, Proxied (orange cloud):
-   - `ssstyres.com.au`: add `A @ 20.70.145.43` and `A www 20.70.145.43` (the zone has none yet).
-   - `ssswheels.com.au`: change the existing `@` and `www` A records to `20.70.145.43`. Leave `portal` and other records alone.
+   - Both zones: `A @ 20.70.145.43` and `A www 20.70.145.43`, both proxied (done). Leave `portal.ssswheels.com.au` and other records alone.
 3. **Cloudflare SSL/TLS** for each zone:
    - Create the cert: **Origin Server → Create Certificate** (defaults: RSA, `domain` + `*.domain`, 15 years).
    - Install it on the server (block below), or send me the two blocks while I still have access.
@@ -71,16 +70,16 @@ Most of the capacity comes from Cloudflare caching at the edge (settings below).
    sudo nginx -t && sudo systemctl reload nginx
    ```
 4. **Cloudflare caching**, the step that makes millions of visitors cheap. For each zone:
-   - **Caching → Cache Rules → Create:** *Hostname equals `<domain>`* → **Eligible for cache**. Set **Edge TTL**: *Ignore cache-control header, use this TTL* = **5 minutes**, and **Browser TTL**: *Respect origin*. HTML is then served from Cloudflare's edge, and a deploy shows up within 5 minutes without any purge. The forms still work, because POSTs are never cached.
+   - **Caching → Cache Rules → Create:** *Hostname equals `www.<domain>`* → **Eligible for cache**. Set **Edge TTL**: *Ignore cache-control header, use this TTL* = **5 minutes**, and **Browser TTL**: *Respect origin*. HTML is then served from Cloudflare's edge, and a deploy shows up within 5 minutes without any purge. The forms still work, because POSTs are never cached.
    - **Speed → Optimization:** turn on **HTTP/3** and **Early Hints**. **Caching → Tiered Cache:** turn on **Smart Tiered Caching**.
 
 ## Day to day
 
 ```bash
 # On the VPS
-cd /opt/ssstyres-frontend && docker compose -f docker-compose.prod.yml ps        # this site
-cd /opt/nova-informative   && docker compose -f docker-compose.prod.yml ps        # ssswheels
-sudo tail -f /var/log/nginx/ssstyres.access.log      # cache=HIT/MISS per request
+cd /opt/ssstyres-frontend && docker compose -f docker-compose.prod.yml ps        # this site (www.ssswheels.com.au)
+cd /opt/nova-informative   && docker compose -f docker-compose.prod.yml ps        # www.ssstyres.com.au
+sudo tail -f /var/log/nginx/ssswheels.access.log     # this site: cache=HIT/MISS per request
 docker compose -f docker-compose.prod.yml logs -f web # app logs; form errors: "lead-delivery"
 ```
 

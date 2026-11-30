@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 // once it's attached in Vercel's dashboard, no code change needed either way.
 //
 // Off Vercel (the VPS Docker deploy), SITE_URL sets it instead -- e.g.
-// "https://www.ssstyres.com.au", no trailing slash. It is read at build time
+// "https://www.ssswheels.com.au", no trailing slash. It is read at build time
 // (robots/sitemap/metadata are prerendered), so the deploy workflow passes it
 // as a Docker build arg from the SITE_URL GitHub variable.
 export function getBaseUrl(): string {
@@ -17,7 +17,7 @@ export function getBaseUrl(): string {
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   }
-  return "https://www.ssstyres.com.au";
+  return "https://www.ssswheels.com.au";
 }
 
 export const SITE_NAME = "SSS Wheels & Tyres";
