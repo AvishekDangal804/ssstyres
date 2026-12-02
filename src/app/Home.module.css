@@ -596,6 +596,13 @@
   .heroSearchHelp {
     padding: 10px 0;
   }
+
+  /* Phones: no wheel-size search in the hero -- it filled most of the
+     first screen. Desktop and tablet keep it; the Wheels page still has
+     every size. */
+  .heroSearch {
+    display: none;
+  }
 }
 
 .content {
