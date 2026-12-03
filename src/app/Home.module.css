@@ -609,6 +609,7 @@
   position: relative;
   z-index: 1;
   background: var(--white);
-  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.35);
+  /* No upward shadow: the white trust-bar band sits directly above this
+     now, and the shadow just greyed it out under the card. */
 }
 

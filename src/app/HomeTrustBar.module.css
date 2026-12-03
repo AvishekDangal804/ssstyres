@@ -7,8 +7,15 @@
   /* Deliberately narrower than the shared --gutter (which grew a lot
      recently) -- this card is meant to float wide across the hero, not
      sit inset as far as ordinary page content. */
-  padding: clamp(10px, 1.4vw, 18px) clamp(20px, 3vw, 56px) 0;
+  padding: clamp(10px, 1.4vw, 18px) clamp(20px, 3vw, 56px)
+    clamp(20px, 2.4vw, 36px);
   box-sizing: border-box;
+  /* <main> doesn't stretch its children, so without this the card shrank
+     to its content (~1040px of a 1500px container) and the text wrapped. */
+  width: 100%;
+  /* Above the showcase section that follows: its top shadow used to cut
+     the card off flat at the bottom and grey out the white band. */
+  z-index: 2;
 }
 
 .card {
